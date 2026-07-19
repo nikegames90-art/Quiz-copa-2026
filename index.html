@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Copa 2026</title>
+<style>
+body{background:#006400;color:#fff;font-family:Arial;text-align:center;padding:20px}
+.caixa{background:#004d00;padding:30px;border-radius:15px;max-width:650px;margin:auto;border:3px solid gold}
+h1{color:gold;font-size:2em}
+input{padding:12px;width:80%;border-radius:8px;border:0;font-size:16px;margin:10px 0;text-align:center}
+button{background:gold;color:#000;border:0;padding:12px;margin:8px;width:100%;border-radius:8px;font-size:16px;cursor:pointer;font-weight:bold}
+button:hover{background:#ffc107;transform:scale(1.02)}
+.oculto{display:none}
+.acerto{background:#4CAF50!important;color:white!important}
+.erro{background:#f44336!important;color:white!important}
+</style>
+</head>
+<body>
+<div class="caixa">
+<h1>⚽ QUIZ COPA 2026 ⚽</h1>
+
+<div id="tela-inicio">
+    <h2>Digite seu nome pra começar:</h2>
+    <input type="text" id="nome" placeholder="Seu nome aqui">
+    <button onclick="comecar()">COMEÇAR</button>
+</div>
+
+<div id="tela-quiz" class="oculto">
+    <h3 id="contador"></h3>
+    <p id="pergunta"></p>
+    <div id="opcoes"></div>
+</div>
+
+<div id="tela-final" class="oculto">
+    <h2>FIM DO QUIZ!</h2>
+    <p id="resultado-texto"></p>
+    <button onclick="location.reload()">Jogar Novamente</button>
+</div>
+
+</div>
+
+<!-- Sons -->
+<audio id="som-acerto" src="https://www.soundjay.com/buttons/sounds/button-4.mp3"></audio>
+<audio id="som-erro" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+var perguntas=[
+{text:"Qual pais não foi sede da Copa do mundo de 2026?",ops:["EUA","Mexico","Brasil","Canada"],resp:2},
+{text:"Quantas seleções disputaram a Copa 2026?",ops:["48","32","24","64"],resp:0},
+{text:"quantos grupos foram na copa do mundo de 2026?",ops:["8 grupos","12 grupos","16 grupos","10 grupos"],resp:1},
+{text:"Quantos times passam de cada grupo?",ops:["Apenas 1","Os 3 melhores","Os 2 melhores","Todos passam"],resp:2},
+{text:"Quem foi o artilheiro da copa do mundo de 2026?",ops:["Mbappé","Messi","Haaland","Harry kane"],resp:0},
+{text:"Onde foi a grande final da Copa do mundo de 2026?",ops:["Los Angeles","MetLife Stadium - Nova Jersey","Miami","Cidade do Mexico"],resp:1},
+{text:"Qual seleção perdeu para a argentina na semi final?",ops:["Brasil","França","Inglaterra","Alemanha"],resp:2},
+{text:"Quantas vezes o Brasil ja ganhou a Copa?",ops:["5 vezes","4 vezes","3 vezes","2 vezes"],resp:0},
+{text:"Qual jogador ganhou a Bola de Ouro por melhor atuação na Copa de 2022?",ops:["Kylian Mbappe","Lionel Messi","Luka Modric","Neymar"],resp:1},
+{text:"Em que mes a Copa 2026 começou",ops:["Maio","Julho","Junho","Agosto"],resp:2},
+{text:"Qual cidade canadense foi sede?",ops:["Toronto","Calgary","Montreal","Ottawa"],resp:0},
+{text:"Quantas cidades dos EUA serao sedes?",ops:["8","11","16","5"],resp:1},
+{text:"Qual pais sediara a Copa 2030 junto com Espanha e Portugal?",ops:["Franca","Italia","Marrocos","Alemanha"],resp:2},
+{text:"Qual foi o placar da final de 2022?",ops:["3x3, Argentina venceu nos penaltis","2x0","1x0","4x2"],resp:0},
+{text:"Qual selecao tem mais titulos da Copa?",ops:["Alemanha","Brasil","Italia","Argentina"],resp:1},
+{text:"Quantos gols Messi fez na Copa 2022?",ops:["5","6","7","4"],resp:2},
+{text:"Qual pais africano chegou mais longe em 2022?",ops:["Marrocos","Senegal","Nigeria","Camaroes"],resp:0},
+{text:"Quem foi o artilheiro da Copa 2022?",ops:["Messi","Mbappe","Giroud","Alvarez"],resp:1},
+{text:"Qual sera foi o numero total de jogos na Copa 2026?",ops:["64","80","104","120"],resp:2},
+{text:"Em qual continente sera a Copa 2030?",ops:["America do Norte","Oceania","Asia","America do Sul, Europa, África"],resp:3}
+];
+
+var atual=0,pontos=0,nomeJogador="";
+
+function comecar(){
+    nomeJogador = document.getElementById("nome").value;
+    if(nomeJogador == "") nomeJogador = "Jogador";
+    document.getElementById("tela-inicio").classList.add("oculto");
+    document.getElementById("tela-quiz").classList.remove("oculto");
+    mostrar();
+}
+
+function mostrar(){
+    var p = perguntas[atual];
+    document.getElementById("contador").innerText = "Pergunta " + (atual+1) + "/" + perguntas.length + " - " + nomeJogador;
+    document.getElementById("pergunta").innerHTML = "<b>" + p.text + "</b>";
+    document.getElementById("opcoes").innerHTML = p.ops.map(function(o,i){
+        return "<button onclick='responder("+i+")'>"+(i+1)+" - "+o+"</button>"
+    }).join("");
+}
+
+function responder(i){
+    var botoes = document.getElementById("opcoes").getElementsByTagName("button");
+    for(var j=0; j<botoes.length; j++) botoes[j].disabled = true;
+
+    if(i == perguntas[atual].resp){
+        pontos++;
+        botoes[i].classList.add("acerto");
+        document.getElementById("som-acerto").play(); // Som de acerto
+    } else {
+        botoes[i].classList.add("erro");
+        botoes[perguntas[atual].resp].classList.add("acerto");
+        document.getElementById("som-erro").play(); // Som de erro
+    }
+
+    setTimeout(function(){
+        atual++;
+        if(atual < perguntas.length) mostrar();
+        else finalizar();
+    }, 1500);
+}
+
+function finalizar(){
+    document.getElementById("tela-quiz").classList.add("oculto");
+    document.getElementById("tela-final").classList.remove("oculto");
+
+    var mensagem = "";
+    if(pontos >= 18) mensagem = "CRAQUE! Voce manja muito de Copa!";
+    else if(pontos >= 14) mensagem = "Muito bom! Torcedor raiz!";
+    else if(pontos >= 10) mensagem = "Nada mal! Bora assistir mais jogos!";
+    else mensagem = "Hora de rever os melhores momentos da Copa!";
+
+    document.getElementById("resultado-texto").innerHTML = nomeJogador + ", voce fez <b>" + pontos + "</b> de " + perguntas.length + " pontos<br><br>" + mensagem;
+}
+</script>
+</body>
+</html>
